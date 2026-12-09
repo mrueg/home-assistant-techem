@@ -23,11 +23,9 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.components.recorder.common import (
-    async_wait_recording_done,
-)
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.components.recorder.common import async_wait_recording_done
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from .conftest import UNIT_ID
 
@@ -208,6 +206,32 @@ async def test_api_unavailable(
     assert config_entry.state is ConfigEntryState.SETUP_RETRY
 
 
+async def test_api_unreachable_after_setup(
+    hass: HomeAssistant,
+    config_entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    mock_refresh: AsyncMock,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Test the sensors become unavailable, logged at info level."""
+    mock_api(aioclient_mock)
+    config_entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(config_entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.techem_heating_energy").state == "1912.9"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{BASE}/periods?limit=120", status=500)
+    caplog.clear()
+    await config_entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+
+    assert hass.states.get("sensor.techem_heating_energy").state == "unavailable"
+    records = [r for r in caplog.records if "is unavailable" in r.getMessage()]
+    assert len(records) == 1
+    assert records[0].levelname == "INFO"
+
+
 async def test_skip_implausible_sensor(
     hass: HomeAssistant,
     config_entry: MockConfigEntry,
@@ -359,6 +383,7 @@ async def test_interaction_required_issue(
     issue_id = f"interaction_required_{config_entry.entry_id}"
     issue = issue_registry.async_get_issue(DOMAIN, issue_id)
     assert issue is not None
+    assert issue.config_entry_id == config_entry.entry_id
     assert issue.translation_placeholders == {
         "username": "Tenant@example.com",
         "portal_url": "https://mieter.techem.de/",

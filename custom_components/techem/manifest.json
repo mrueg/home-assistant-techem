@@ -1,10 +1,17 @@
 {
     "domain": "techem",
     "name": "Techem",
+    "categories": [
+        "energy.meters_monitoring",
+        "water.meters_leak_detection"
+    ],
     "codeowners": [
         "@mrueg"
     ],
     "config_flow": true,
+    "connectivity": [
+        "cloud"
+    ],
     "dependencies": [
         "recorder"
     ],

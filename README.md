@@ -22,12 +22,14 @@ and brings it into Home Assistant, including the full history for the energy das
 
 ## Installation
 
-Requires Home Assistant 2026.9 or newer.
+<!-- ha-marketplace:exclude-start -->
+Requires Home Assistant 2026.12 or newer. Install this repository via [HACS](https://hacs.xyz/) as a
+custom repository, or copy `custom_components/techem` into your `config/custom_components`
+directory. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
-1. Install this repository via [HACS](https://hacs.xyz/) as a custom repository, or copy
-   `custom_components/techem` into your `config/custom_components` directory. Restart Home Assistant.
-2. Go to **Settings → Devices & services → Add integration** and search for **Techem**.
-3. Log in with the email address and password you use on mieter.techem.de.
+1. Go to **Settings → Devices & services → Add integration** and search for **Techem**.
+2. Log in with the email address and password you use on mieter.techem.de.
 
 | Parameter | Description                         |
 |-----------|-------------------------------------|
