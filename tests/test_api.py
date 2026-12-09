@@ -17,7 +17,7 @@ from custom_components.techem.api import (
 )
 from custom_components.techem.const import REDIRECT_URI
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.test_util.aiohttp import (
+from pytest_homeassistant.test_util.aiohttp import (
     AiohttpClientMocker,
     AiohttpClientMockResponse,
 )

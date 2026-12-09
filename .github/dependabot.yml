@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Keeps pytest-homeassistant-custom-component (and with it Home Assistant) current
+  # Keeps pytest-homeassistant (and with it Home Assistant) current
   - package-ecosystem: pip
     directory: /
     schedule:

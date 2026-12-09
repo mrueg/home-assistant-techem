@@ -6,7 +6,7 @@ from collections.abc import Mapping
 import logging
 from typing import Any
 
-import voluptuous as vol
+import probatio
 
 from homeassistant.config_entries import (
     ConfigEntry,
@@ -30,14 +30,16 @@ from .coordinator import async_login
 
 _LOGGER = logging.getLogger(__package__)
 
-STEP_USER_DATA_SCHEMA = vol.Schema(
+STEP_USER_DATA_SCHEMA = probatio.Schema(
     {
-        vol.Required(CONF_USERNAME): str,
-        vol.Required(CONF_PASSWORD): str,
+        probatio.Required(CONF_USERNAME): str,
+        probatio.Required(probatio.Secret(CONF_PASSWORD)): str,
     }
 )
 
-STEP_REAUTH_DATA_SCHEMA = vol.Schema({vol.Required(CONF_PASSWORD): str})
+STEP_REAUTH_DATA_SCHEMA = probatio.Schema(
+    {probatio.Required(probatio.Secret(CONF_PASSWORD)): str}
+)
 
 
 class NoRentalAgreement(api.TechemError):
@@ -182,13 +184,15 @@ class TechemOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
-                vol.Schema(
+                probatio.Schema(
                     {
-                        vol.Required(CONF_SKIP_IMPLAUSIBLE, default=False): bool,
-                        vol.Required(
+                        probatio.Required(CONF_SKIP_IMPLAUSIBLE, default=False): bool,
+                        probatio.Required(
                             CONF_BILLING_START_MONTH,
                             default=DEFAULT_BILLING_START_MONTH,
-                        ): vol.All(vol.Coerce(int), vol.Range(min=1, max=12)),
+                        ): probatio.All(
+                            probatio.Coerce(int), probatio.Range(min=1, max=12)
+                        ),
                     }
                 ),
                 self.config_entry.options,

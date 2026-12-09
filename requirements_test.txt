@@ -1,3 +1,4 @@
-# Pins Home Assistant 2026.9.3 and its test dependencies
-pytest-homeassistant-custom-component==0.13.375
+# Pins Home Assistant 2026.12.0 and its test dependencies
+pytest-homeassistant==2026.12.0
+pytest-cov==7.1.0
 ruff==0.17.6

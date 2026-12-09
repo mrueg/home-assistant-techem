@@ -10,7 +10,7 @@ from custom_components.techem.api import TechemTokens
 from custom_components.techem.const import CONF_REFRESH_TOKEN, CONF_UNIT_ID, DOMAIN
 from homeassistant.components.recorder import Recorder
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 UNIT_ID = "unit-1"
 
@@ -21,10 +21,8 @@ USER_INPUT = {
 
 
 @pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(
-    recorder_mock: Recorder, enable_custom_integrations: None
-) -> None:
-    """Enable custom integrations, the integration depends on the recorder."""
+def auto_recorder(recorder_mock: Recorder) -> None:
+    """Set up the recorder, the integration depends on it."""
 
 
 def make_tokens(refresh_token: str = "refresh-2") -> TechemTokens:
@@ -41,7 +39,7 @@ def make_tokens(refresh_token: str = "refresh-2") -> TechemTokens:
 def mock_setup_entry() -> Generator[AsyncMock]:
     """Override async_setup_entry."""
     with patch(
-        "custom_components.techem.async_setup_entry", return_value=True
+        "custom_components.techem.async_setup_entry", return_value=None
     ) as mock_setup_entry:
         yield mock_setup_entry
 

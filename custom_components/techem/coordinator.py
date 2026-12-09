@@ -15,7 +15,11 @@ from homeassistant.helpers.aiohttp_client import (
     async_create_clientsession,
     async_get_clientsession,
 )
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.helpers.update_coordinator import (
+    DataUpdateCoordinator,
+    UpdateFailed,
+    UpdateFailedUnreachable,
+)
 
 from . import api
 from .const import (
@@ -135,6 +139,7 @@ class TechemCoordinator(DataUpdateCoordinator[TechemData]):
                     self.hass,
                     DOMAIN,
                     interaction_issue_id(self.config_entry),
+                    config_entry_id=self.config_entry.entry_id,
                     is_fixable=False,
                     severity=ir.IssueSeverity.ERROR,
                     translation_key="interaction_required",
@@ -170,6 +175,9 @@ class TechemCoordinator(DataUpdateCoordinator[TechemData]):
                 return await self._async_fetch(await self._async_get_access_token())
         except api.TechemAuthError as err:
             raise ConfigEntryAuthFailed(str(err)) from err
+        except api.TechemConnectionError as err:
+            # Logged once at info level, like the recovery
+            raise UpdateFailedUnreachable(str(err)) from err
         except api.TechemError as err:
             raise UpdateFailed(str(err)) from err
 
